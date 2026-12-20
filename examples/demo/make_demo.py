@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 Benny Chan - MacroKinetic, London
+# Copyright (C) 2026 MacroKinetic MediaTech Limited
 """Rebuild the synthetic demo: floor map PNG, 360 MP4 and project.json.
 
 Everything here is drawn from code. No photos or real footage are used.

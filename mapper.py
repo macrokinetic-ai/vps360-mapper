@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 Benny Chan - MacroKinetic, London
+# Copyright (C) 2026 MacroKinetic MediaTech Limited
 """Pure logic for vps360-mapper: coordinates, interpolation and project files.
 
 Coordinate convention

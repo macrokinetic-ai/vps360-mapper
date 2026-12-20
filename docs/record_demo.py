@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 Benny Chan - MacroKinetic, London
+# Copyright (C) 2026 MacroKinetic MediaTech Limited
 """End-to-end browser check and demo recording (developer tool).
 
 Starts the app on a fresh copy of the demo media, then drives a headless

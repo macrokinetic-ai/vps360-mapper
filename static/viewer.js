@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 Benny Chan - MacroKinetic, London
+// Copyright (C) 2026 MacroKinetic MediaTech Limited
 //
 // vps360-mapper browser side: plain JS, no build step.
 // The SVG overlay uses the map image's natural pixel size as its viewBox,

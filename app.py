@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Copyright (C) 2026 Benny Chan - MacroKinetic, London
+# Copyright (C) 2026 MacroKinetic MediaTech Limited
 """vps360-mapper: a small local web app that maps 360 video time to floor-map positions.
 
 Run:  python app.py --project examples/demo/project.json

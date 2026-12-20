@@ -140,4 +140,4 @@ GNU Affero General Public License v3.0 only (`AGPL-3.0-only`), see [LICENSE](LIC
 
 In plain terms: you can use, study, change and share this code. If you share a changed version, you must share its source under the same licence. The AGPL adds one rule on top of the GPL: **if you run a changed version as a service that other people use over a network** (for example you host it for your team or customers), you must offer those users the source code of your changed version. Running it unchanged, or only for yourself on your own computer, needs nothing extra.
 
-Benny Chan - MacroKinetic, London
+Benny Chan – MacroKinetic MediaTech Limited, London

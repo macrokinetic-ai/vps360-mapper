@@ -1,0 +1,137 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vps360-mapper</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #ffffff; --ink: #1d2330; --muted: #5d6678; --line: #d9dde5;
+    --accent: #1f6feb; --origin: #0a8a3a; --scale: #b35c00; --anchor: #6f42c1; --pos: #d1242f;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: baseline; gap: 12px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 17px; margin: 0; }
+  header .file { color: var(--muted); font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 12px 16px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+  video { width: 100%; background: #000; border-radius: 4px; display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+  .time { font-family: ui-monospace, Menlo, monospace; font-size: 15px; min-width: 9ch; }
+  button { font: inherit; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.active { outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  input[type=text], input[type=number] { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; }
+  input[type=text] { width: 15em; }
+  input[type=number] { width: 6em; }
+  .mapwrap { position: relative; line-height: 0; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #fff; }
+  .mapwrap img { width: 100%; height: auto; display: block; user-select: none; }
+  .mapwrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mapwrap svg.picking { cursor: crosshair; }
+  .placeholder { padding: 40px; text-align: center; color: var(--muted); line-height: 1.4; }
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0 16px 12px; }
+  @media (max-width: 1100px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .steps { grid-template-columns: 1fr; } }
+  .steps .n { display: inline-block; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: #fff; text-align: center; font-size: 12px; line-height: 20px; margin-right: 4px; }
+  .steps .done .n { background: var(--origin); }
+  .hint { color: var(--muted); font-size: 12.5px; margin: 4px 0; }
+  .val { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { text-align: right; padding: 2px 6px; border-bottom: 1px solid var(--line); font-family: ui-monospace, Menlo, monospace; }
+  th { color: var(--muted); font-weight: 600; font-family: inherit; }
+  td button { padding: 0 6px; font-size: 12px; }
+  .anchors { max-height: 150px; overflow: auto; }
+  #status { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 7px 14px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #status.show { opacity: .95; }
+  #status.err { background: var(--pos); }
+  .posbox { font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+  .posbox .note { font-family: inherit; color: var(--muted); font-size: 12px; }
+  footer { padding: 0 16px 16px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>vps360-mapper</h1>
+  <span class="file" id="projectFile"></span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>360 video (equirectangular, shown flat)</h2>
+    <video id="video" controls preload="auto" muted playsinline></video>
+    <div class="row">
+      <span class="time" id="timeLabel">0.000 s</span>
+      <button data-step="-1000" title="Back 1 s">-1 s</button>
+      <button data-step="-100" title="Back 0.1 s">-0.1 s</button>
+      <button id="playPause">Play</button>
+      <button data-step="100" title="Forward 0.1 s">+0.1 s</button>
+      <button data-step="1000" title="Forward 1 s">+1 s</button>
+    </div>
+    <div class="posbox" id="posBox">Estimated position: <span id="posText">-</span>
+      <div class="note">Linear estimate between anchors, not a measured position.</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Floor map <span id="modeLabel" class="hint"></span></h2>
+    <div class="mapwrap" id="mapWrap">
+      <div class="placeholder" id="mapPlaceholder">No map loaded yet. Use step 1 below.</div>
+      <img id="mapImg" alt="Floor map" hidden>
+      <svg id="overlay" xmlns="http://www.w3.org/2000/svg" hidden></svg>
+    </div>
+  </section>
+</main>
+
+<div class="steps">
+  <section class="card" id="stepLoad">
+    <h2><span class="n">1</span>Load</h2>
+    <div class="hint">File names inside the project folder.</div>
+    <div class="row"><label>Map <input type="text" id="mapPath" placeholder="floor-map.png"></label></div>
+    <div class="row"><label>Video <input type="text" id="videoPath" placeholder="walk.mp4"></label></div>
+    <div class="row"><button id="loadBtn" class="primary">Load</button></div>
+  </section>
+
+  <section class="card" id="stepOrigin">
+    <h2><span class="n">2</span>Origin</h2>
+    <div class="hint">Click a point on the map, then lock it. X is right, Y is up from here.</div>
+    <div class="row">
+      <button id="pickOrigin">Pick origin</button>
+      <button id="lockOrigin" class="primary" disabled>Lock origin</button>
+    </div>
+    <div class="val" id="originVal">not set</div>
+  </section>
+
+  <section class="card" id="stepScale">
+    <h2><span class="n">3</span>Scale</h2>
+    <div class="hint">Click two points a known distance apart, then type the distance.</div>
+    <div class="row">
+      <button id="pickScale">Pick 2 points</button>
+      <input type="number" id="scaleMetres" min="0" step="0.01" placeholder="metres">
+      <button id="applyScale" class="primary" disabled>Set scale</button>
+    </div>
+    <div class="val" id="scaleVal">not set</div>
+  </section>
+
+  <section class="card" id="stepAnchors">
+    <h2><span class="n">4</span>Anchors</h2>
+    <div class="hint">Pause the video where you recognise a spot, then click it on the map. Same time again replaces the anchor.</div>
+    <div class="row"><button id="pickAnchor">Add anchors</button></div>
+    <div class="anchors"><table>
+      <thead><tr><th>t (s)</th><th>X (m)</th><th>Y (m)</th><th></th></tr></thead>
+      <tbody id="anchorRows"></tbody>
+    </table></div>
+  </section>
+</div>
+
+<footer>Coordinates are metres from the origin, X right and Y up. Every change is saved to project.json straight away. AGPL-3.0. Benny Chan - MacroKinetic, London.</footer>
+<div id="status" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='viewer.js') }}"></script>
+</body>
+</html>
